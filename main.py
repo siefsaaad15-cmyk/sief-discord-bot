@@ -19,10 +19,7 @@ from pathlib import Path
 import discord
 from discord.ext import commands
 
-try:
-    from discord.ext import voice_recv
-except ImportError:  # voice receiving is optional
-    voice_recv = None
+voice_recv = None
 
 TEAM = {
     "زعتر": "default",
