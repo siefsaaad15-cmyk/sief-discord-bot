@@ -93,7 +93,7 @@ async def on_ready():
                         break
                     await asyncio.sleep(0.5)
                 mp3 = await asyncio.to_thread(tts_mp3, "زعتر", "يا سيف، الفريق كله في قناة الاجتماع وسامعك. اختار مين يتكلم، أو قول الكل.")
-                vc.play(discord.FFmpegPCMAudio(str(mp3)))
+                vc.play(discord.PCMVolumeTransformer(discord.FFmpegPCMAudio(str(mp3)), volume=1.0))
                 print("joined", channel.name, flush=True)
             except Exception as e:
                 traceback.print_exc(); print("join failed", repr(e), flush=True)
@@ -133,7 +133,7 @@ async def say(ctx, member: str, *, text: str):
     if ctx.voice_client.is_playing():
         ctx.voice_client.stop()
         await asyncio.sleep(0.5)
-    ctx.voice_client.play(discord.FFmpegPCMAudio(str(mp3)), after=lambda e: print("say done", repr(e), flush=True))
+    ctx.voice_client.play(discord.PCMVolumeTransformer(discord.FFmpegPCMAudio(str(mp3)), volume=1.0), after=lambda e: print("say done", repr(e), flush=True))
     await ctx.send(f"{member}: {text}")
 
 
