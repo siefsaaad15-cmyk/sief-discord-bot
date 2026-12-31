@@ -81,10 +81,11 @@ async def on_ready():
                 channel = guild.voice_channels[0] if guild.voice_channels else None
         if channel and not guild.voice_client:
             try:
-                if voice_recv is not None:
-                    vc = await channel.connect(cls=voice_recv.VoiceRecvClient)
-                else:
-                    vc = await channel.connect()
+                vc = await channel.connect()
+                for _ in range(20):
+                    if vc.is_connected():
+                        break
+                    await asyncio.sleep(0.5)
                 mp3 = await asyncio.to_thread(tts_mp3, "زعتر", "يا سيف، الفريق كله في قناة الاجتماع وسامعك. اختار مين يتكلم، أو قول الكل.")
                 vc.play(discord.FFmpegPCMAudio(str(mp3)))
                 print("joined", channel.name, flush=True)
@@ -101,8 +102,6 @@ async def join(ctx):
     channel = ctx.author.voice.channel
     if ctx.voice_client:
         await ctx.voice_client.move_to(channel)
-    elif voice_recv is not None:
-        await channel.connect(cls=voice_recv.VoiceRecvClient)
     else:
         await channel.connect()
     await ctx.send(f"دخلت {channel.name}. الفريق سامعك يا سيف.")
