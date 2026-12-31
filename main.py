@@ -12,6 +12,7 @@ import asyncio
 import os
 import subprocess
 import sys
+import traceback
 import wave
 from pathlib import Path
 
@@ -90,7 +91,7 @@ async def on_ready():
                 vc.play(discord.FFmpegPCMAudio(str(mp3)))
                 print("joined", channel.name, flush=True)
             except Exception as e:
-                print("join failed", e, flush=True)
+                traceback.print_exc(); print("join failed", repr(e), flush=True)
 
 
 @bot.command()
@@ -124,7 +125,10 @@ async def say(ctx, member: str, *, text: str):
         await ctx.send("اكتب !join الأول.")
         return
     mp3 = await asyncio.to_thread(tts_mp3, member, text)
-    ctx.voice_client.play(discord.FFmpegPCMAudio(str(mp3)))
+    if ctx.voice_client.is_playing():
+        ctx.voice_client.stop()
+        await asyncio.sleep(0.5)
+    ctx.voice_client.play(discord.FFmpegPCMAudio(str(mp3)), after=lambda e: print("say done", repr(e), flush=True))
     await ctx.send(f"{member}: {text}")
 
 
