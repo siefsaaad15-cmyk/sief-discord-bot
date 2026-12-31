@@ -21,6 +21,14 @@ from discord.ext import commands
 
 voice_recv = None
 
+for _opus_path in ("/usr/lib/x86_64-linux-gnu/libopus.so.0", "libopus.so.0", "libopus.so"):
+    try:
+        discord.opus.load_opus(_opus_path)
+        print(f"opus loaded from {_opus_path}", flush=True)
+        break
+    except Exception as _e:
+        print(f"opus load failed {_opus_path}: {_e!r}", flush=True)
+
 TEAM = {
     "زعتر": "default",
     "يوسف": "avocado_v2:conor",
